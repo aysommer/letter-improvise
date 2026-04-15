@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Буквенный тренажер | Счётчик нажатий</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(145deg, #1a2a3a 0%, #0f1a24 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Roboto', system-ui, sans-serif;
+            padding: 20px;
+        }
+
+        .app-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            border-radius: 64px;
+            padding: 30px 28px 40px;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.4), inset 0 1px 2px rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin: 0 0 8px 0;
+            background: linear-gradient(135deg, #FFF9E6, #FFE5B4);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .sub {
+            color: #cbd5e6;
+            font-size: 0.85rem;
+            margin-bottom: 32px;
+            opacity: 0.9;
+        }
+
+        .toggle-section {
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 100px;
+            padding: 6px;
+            display: inline-flex;
+            width: 100%;
+            max-width: 280px;
+            margin: 0 auto 35px auto;
+            backdrop-filter: blur(4px);
+        }
+
+        .toggle-btn {
+            flex: 1;
+            text-align: center;
+            padding: 12px 0;
+            font-weight: 700;
+            font-size: 1.2rem;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            background: transparent;
+            color: #eef2ff;
+        }
+
+        .toggle-btn.active {
+            background: #facc15;
+            color: #1e293b;
+            box-shadow: 0 4px 12px rgba(250, 204, 21, 0.4);
+        }
+
+        .toggle-btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .letter-area {
+            background: #0a0f16;
+            margin: 20px 0 20px;
+            border-radius: 48px;
+            padding: 35px 10px;
+            box-shadow: inset 0 5px 10px rgba(0,0,0,0.5), 0 10px 20px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,215,0,0.3);
+        }
+
+        .random-letter {
+            font-size: 12rem;
+            font-weight: 800;
+            line-height: 1;
+            font-family: 'Courier New', 'Fira Mono', monospace;
+            color: #ffdf8c;
+            text-shadow: 0 0 12px #ffb347;
+            letter-spacing: 10px;
+            word-break: break-word;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .timer-box {
+            font-size: 3.3rem;
+            font-weight: 800;
+            font-family: monospace;
+            background: #00000066;
+            display: inline-block;
+            padding: 12px 28px;
+            border-radius: 80px;
+            backdrop-filter: blur(8px);
+            margin: 8px 0 12px;
+            color: #facc15;
+            letter-spacing: 4px;
+        }
+
+        .start-btn {
+            background: #2dd4bf;
+            border: none;
+            font-size: 1.7rem;
+            font-weight: bold;
+            padding: 16px 35px;
+            border-radius: 60px;
+            width: 80%;
+            color: #0f172a;
+            cursor: pointer;
+            transition: transform 0.1s, background 0.2s;
+            box-shadow: 0 8px 0 #0f766e;
+            margin-top: 20px;
+            font-family: inherit;
+        }
+
+        .start-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 4px 0 #0f766e;
+        }
+
+        .start-btn:disabled {
+            opacity: 0.5;
+            transform: translateY(0);
+            cursor: not-allowed;
+            background: #94a3b8;
+            box-shadow: 0 8px 0 #475569;
+        }
+
+        .counter-btn {
+            background: #f59e0b;
+            border: none;
+            font-size: 1.4rem;
+            font-weight: bold;
+            padding: 14px 20px;
+            border-radius: 60px;
+            width: 70%;
+            color: #1e293b;
+            cursor: pointer;
+            transition: transform 0.1s, background 0.2s;
+            box-shadow: 0 6px 0 #b45309;
+            margin: 15px auto 5px;
+            font-family: inherit;
+            display: block;
+        }
+
+        .counter-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 3px 0 #b45309;
+        }
+
+        .counter-btn:disabled {
+            opacity: 0.5;
+            transform: translateY(0);
+            cursor: not-allowed;
+            background: #94a3b8;
+            box-shadow: 0 6px 0 #475569;
+        }
+
+        .status-message {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            background: #00000040;
+            border-radius: 40px;
+            padding: 6px 12px;
+            display: inline-block;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            margin-top: 30px;
+            opacity: 0.6;
+            color: #aaa;
+        }
+
+        @media (max-width: 500px) {
+            .app-card {
+                padding: 20px 20px 30px;
+            }
+            .random-letter {
+                font-size: 8rem;
+                min-height: 150px;
+            }
+            .timer-box {
+                font-size: 2.4rem;
+                padding: 8px 20px;
+            }
+            .start-btn, .counter-btn {
+                font-size: 1.2rem;
+                padding: 12px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-card">
+    <h1>🎲 Буквенный тренажер</h1>
+    <div class="sub">выбери тип буквы → старт → называй и жми кнопку</div>
+
+    <div class="toggle-section" id="toggleGroup">
+        <div class="toggle-btn" data-type="vowels">🔊 Гласные</div>
+        <div class="toggle-btn" data-type="consonants">🔇 Согласные</div>
+    </div>
+
+    <div class="letter-area">
+        <div class="random-letter" id="letterDisplay">—</div>
+    </div>
+
+    <div id="timerContainer" style="min-height: 85px;"></div>
+
+    <button class="start-btn" id="startButton">▶ СТАРТ</button>
+    <button class="counter-btn" id="counterButton" disabled>📢 Нажатий: 0</button>
+    <div class="status-message" id="statusMsg">Выбери тип букв и нажми "Старт"</div>
+    <footer>⚡ одна буква на раунд | называй букву → жми кнопку | счётчик сбросится при старте</footer>
+</div>
+
+<script>
+    // ---------- НАБОРЫ БУКВ (русские) ----------
+    const VOWELS = ['А', 'Е', 'Ё', 'И', 'О', 'У', 'Ы', 'Э', 'Ю', 'Я'];
+    const CONSONANTS = [
+        'Б', 'В', 'Г', 'Д', 'Ж', 'З', 'Й', 'К', 'Л', 'М',
+        'Н', 'П', 'Р', 'С', 'Т', 'Ф', 'Х', 'Ц', 'Ч', 'Ш', 'Щ'
+    ];
+
+    // DOM элементы
+    const letterDisplay = document.getElementById('letterDisplay');
+    const startButton = document.getElementById('startButton');
+    const counterButton = document.getElementById('counterButton');
+    const timerContainer = document.getElementById('timerContainer');
+    const statusMsgSpan = document.getElementById('statusMsg');
+    const toggleBtns = document.querySelectorAll('.toggle-btn');
+
+    // Состояние приложения
+    let currentMode = 'vowels';          // 'vowels' или 'consonants'
+    let isGameActive = false;             // активен ли раунд (таймер идет)
+    let timerInterval = null;             // интервал таймера
+    let remainingSeconds = 30;            // оставшееся время
+    let currentLetter = null;             // текущая сгенерированная буква
+    let clickCounter = 0;                 // счётчик нажатий на кнопку
+
+    // ----- вспомогательные функции -----
+    function getRandomLetterFromCurrentSet() {
+        const set = currentMode === 'vowels' ? VOWELS : CONSONANTS;
+        if (!set.length) return '?';
+        const randomIndex = Math.floor(Math.random() * set.length);
+        return set[randomIndex];
+    }
+
+    // обновить отображение буквы
+    function updateLetterDisplay(letter) {
+        if (letter === null || letter === undefined) {
+            letterDisplay.textContent = '—';
+        } else {
+            letterDisplay.textContent = letter;
+        }
+        currentLetter = letter;
+    }
+
+    // обновить текст на кнопке счётчика
+    function updateCounterButtonText() {
+        counterButton.textContent = `📢 Нажатий: ${clickCounter}`;
+    }
+
+    // сброс счётчика (без обновления кнопки, только переменная)
+    function resetCounter() {
+        clickCounter = 0;
+        updateCounterButtonText();
+    }
+
+    // увеличить счётчик (только если игра активна)
+    function incrementCounter() {
+        if (!isGameActive) return;
+        clickCounter++;
+        updateCounterButtonText();
+    }
+
+    // отрисовать таймер
+    function renderTimerDisplay(seconds) {
+        timerContainer.innerHTML = `<div class="timer-box">⏱️ ${seconds} сек</div>`;
+    }
+
+    function clearTimerDisplay() {
+        timerContainer.innerHTML = '';
+    }
+
+    // блокировка/разблокировка элементов UI в зависимости от состояния
+    function setControlsEnabled(enabled) {
+        // enabled = true -> раунд активен? Нет, эта функция для блокировки вне раунда
+        // Логика: во время игры кнопка старт выключена, переключатели выключены, кнопка счётчика включена
+        // вне игры: старт включен, переключатели включены, кнопка счётчика выключена
+        if (enabled) {
+            // это режим "игра активна"
+            startButton.disabled = true;
+            startButton.textContent = '⏳ РАУНД ИДЁТ...';
+            toggleBtns.forEach(btn => btn.classList.add('disabled'));
+            counterButton.disabled = false;
+        } else {
+            // игра не активна
+            startButton.disabled = false;
+            startButton.textContent = '▶ СТАРТ';
+            toggleBtns.forEach(btn => btn.classList.remove('disabled'));
+            counterButton.disabled = true;
+        }
+    }
+
+    // полная остановка игры (по окончании таймера или внешний сброс)
+    function stopGame() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+        
+        isGameActive = false;
+        
+        // переключаем интерфейс в неактивный режим
+        setControlsEnabled(false);
+        
+        // убираем таймер с экрана
+        clearTimerDisplay();
+        
+        // счётчик НЕ обнуляем (остаётся последнее значение)
+        // но кнопка счётчика уже disabled, и она не активна
+        
+        // статус
+        statusMsgSpan.textContent = '⏰ Раунд завершён! Нажми "СТАРТ" для новой буквы.';
+        
+        // через 2.5 секунды вернуть нейтральный статус (если не начат новый раунд)
+        setTimeout(() => {
+            if (!isGameActive) {
+                statusMsgSpan.textContent = 'Выбери тип букв и нажми "Старт"';
+            }
+        }, 2500);
+    }
+
+    // запуск таймера (отсчёт 30 секунд)
+    function startTimer() {
+        remainingSeconds = 30;
+        renderTimerDisplay(remainingSeconds);
+        
+        timerInterval = setInterval(() => {
+            if (!isGameActive) {
+                if (timerInterval) clearInterval(timerInterval);
+                return;
+            }
+            
+            if (remainingSeconds <= 1) {
+                // время вышло
+                if (timerInterval) clearInterval(timerInterval);
+                timerInterval = null;
+                stopGame();
+            } else {
+                remainingSeconds--;
+                renderTimerDisplay(remainingSeconds);
+            }
+        }, 1000);
+    }
+    
+    // запуск игры (генерируем букву, сбрасываем счётчик, запускаем таймер)
+    function startGame() {
+        if (isGameActive) return;
+        
+        // генерируем новую случайную букву
+        const newLetter = getRandomLetterFromCurrentSet();
+        updateLetterDisplay(newLetter);
+        
+        // сбрасываем счётчик нажатий в 0
+        resetCounter();
+        
+        // активируем игру
+        isGameActive = true;
+        
+        // блокируем старт и переключатели, активируем кнопку счётчика
+        setControlsEnabled(true);
+        
+        // запускаем таймер
+        startTimer();
+        
+        // статус
+        statusMsgSpan.textContent = `🎯 Буква "${newLetter}"! Называй и жми кнопку. Осталось 30 сек.`;
+    }
+
+    // ----- Обработка переключения режима -----
+    function setMode(mode) {
+        if (isGameActive) {
+            statusMsgSpan.textContent = '❌ Нельзя сменить режим во время раунда! Дождись окончания.';
+            return;
+        }
+        
+        currentMode = mode;
+        
+        // обновить активный класс
+        toggleBtns.forEach(btn => {
+            const btnType = btn.getAttribute('data-type');
+            if (btnType === mode) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+        
+        // не показываем букву до старта — оставляем прочерк
+        updateLetterDisplay(null);
+        
+        statusMsgSpan.textContent = `Режим: ${mode === 'vowels' ? 'ГЛАСНЫЕ' : 'СОГЛАСНЫЕ'}. Жми "СТАРТ"`;
+    }
+
+    // ----- обработчики -----
+    function onStartClick() {
+        if (isGameActive) {
+            statusMsgSpan.textContent = 'Раунд уже идёт! Дождитесь 30 секунд.';
+            return;
+        }
+        startGame();
+    }
+
+    function onCounterClick() {
+        if (!isGameActive) return;
+        incrementCounter();
+        // можно дополнительно звук или вибрацию, но по заданию просто счетчик
+        // небольшой фидбек: меняем статус на секунду
+        const currentLetterText = currentLetter || 'букву';
+        statusMsgSpan.textContent = `✅ Нажато! Буква: ${currentLetterText} | Счёт: ${clickCounter}`;
+        setTimeout(() => {
+            if (isGameActive) {
+                statusMsgSpan.textContent = `🎯 Буква "${currentLetter}"! Называй и жми. Осталось ${remainingSeconds} сек.`;
+            }
+        }, 800);
+    }
+
+    // ----- инициализация -----
+    function init() {
+        // переключатели
+        toggleBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const type = btn.getAttribute('data-type');
+                if (type === 'vowels') setMode('vowels');
+                if (type === 'consonants') setMode('consonants');
+            });
+        });
+
+        startButton.addEventListener('click', onStartClick);
+        counterButton.addEventListener('click', onCounterClick);
+
+        // установить режим по умолчанию: гласные, без буквы
+        setMode('vowels');
+    }
+
+    init();
+</script>
+</body>
+</html>
